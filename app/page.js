@@ -33,43 +33,57 @@ export default function RegisterPage() {
     }));
   };
 
-  const validateForm = (step, form) => {
+  const validateForm = (currentStep, form) => {
     const newErrors = {};
-    if (step === 1) {
+
+    if (currentStep === 1) {
       if (!form.firstName.trim()) {
         newErrors.firstName = "First name is required";
       }
+
       if (!form.lastName.trim()) {
         newErrors.lastName = "Last name is required";
       }
-      if (!form.email.includes("@")) {
-        newErrors.email = "Email must contain an @ symbol";
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+        newErrors.email = "Please enter a valid email";
       }
-      if (form.phoneNumber.length !== 8) {
+
+      if (!/^\d{8}$/.test(form.phoneNumber)) {
         newErrors.phoneNumber = "Phone number must be exactly 8 digits";
       }
     }
-    if (step === 2) {
-      const age = Number(personalInfo.age);
-      if (!form.age || age < 10 || age > 60) {
+
+    if (currentStep === 2) {
+      const age = Number(form.age);
+
+      if (!form.age || !Number.isInteger(age) || age < 10 || age > 60) {
         newErrors.age = "Age must be between 10 and 60";
       }
     }
-    return errors;
+
+    return newErrors;
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const errors = validateForm(step, form);
-    setErrors;
 
+    const newErrors = validateForm(step, personalInfo);
+
+    setErrors(newErrors);
+
+    // Stop if validation fails
+    if (Object.keys(newErrors).length > 0) {
+      return;
+    }
+
+    // Move to next step or finish
     if (step === 2) {
       setIsFinished(true);
     } else {
       setStep((prev) => prev + 1);
     }
   };
-  console.log(errors);
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center gap-2">
@@ -77,7 +91,7 @@ export default function RegisterPage() {
       <h2>3 Steps | 2 Minutes</h2>
 
       <form onSubmit={handleSubmit}>
-        {isFinished === false ? (
+        {!isFinished ? (
           <FormContainer
             step={step}
             handleOnChange={handleOnChange}
@@ -100,6 +114,7 @@ export default function RegisterPage() {
 
             <div className="border-2 rounded-xl p-4">
               <h1 className="font-bold">{goal}</h1>
+
               <h1>
                 🎂 {personalInfo.age} | 📍 {personalInfo.city}
               </h1>
