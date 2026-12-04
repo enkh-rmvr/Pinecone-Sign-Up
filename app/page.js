@@ -1,69 +1,121 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import { FormContainer } from "./Components/FormContainer";
+
+const INITIAL_INFO = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phoneNumber: "",
+  age: "",
+  city: "",
+};
+
+export default function RegisterPage() {
+  const [step, setStep] = useState(1);
+  const [personalInfo, setPersonalInfo] = useState(INITIAL_INFO);
+  const [goal, setGoal] = useState("");
+  const [isFinished, setIsFinished] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const handleOnChange = (event) => {
+    const { value, name } = event.target;
+
+    setPersonalInfo((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  const validateForm = (step, form) => {
+    const newErrors = {};
+    if (step === 1) {
+      if (!form.firstName.trim()) {
+        newErrors.firstName = "First name is required";
+      }
+      if (!form.lastName.trim()) {
+        newErrors.lastName = "Last name is required";
+      }
+      if (!form.email.includes("@")) {
+        newErrors.email = "Email must contain an @ symbol";
+      }
+      if (form.phoneNumber.length !== 8) {
+        newErrors.phoneNumber = "Phone number must be exactly 8 digits";
+      }
+    }
+    if (step === 2) {
+      const age = Number(personalInfo.age);
+      if (!form.age || age < 10 || age > 60) {
+        newErrors.age = "Age must be between 10 and 60";
+      }
+    }
+    return errors;
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const errors = validateForm(step, form);
+    setErrors;
+
+    if (step === 2) {
+      setIsFinished(true);
+    } else {
+      setStep((prev) => prev + 1);
+    }
+  };
+  console.log(errors);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="flex flex-col flex-1 items-center justify-center gap-2">
+      <h1>Sign Up to Pinecone</h1>
+      <h2>3 Steps | 2 Minutes</h2>
+
+      <form onSubmit={handleSubmit}>
+        {isFinished === false ? (
+          <FormContainer
+            step={step}
+            handleOnChange={handleOnChange}
+            goal={goal}
+            setGoal={setGoal}
+            personalInfo={personalInfo}
+            errors={errors}
+          />
+        ) : (
+          <div className="gap-4 flex flex-col">
+            <div className="border-2 rounded-xl p-4">
+              <h1 className="font-bold">
+                {personalInfo.firstName} {personalInfo.lastName}
+              </h1>
+
+              <h1>
+                📞 {personalInfo.phoneNumber} | 📧 {personalInfo.email}
+              </h1>
+            </div>
+
+            <div className="border-2 rounded-xl p-4">
+              <h1 className="font-bold">{goal}</h1>
+              <h1>
+                🎂 {personalInfo.age} | 📍 {personalInfo.city}
+              </h1>
+            </div>
+          </div>
+        )}
+
+        {!isFinished && (
+          <button
+            className="border-2 p-3 mt-4 border-green-800 bg-green-700 rounded-2xl cursor-pointer shadow-md"
+            type="submit"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            {step === 2 ? "Finish" : "Next"}
+          </button>
+        )}
+      </form>
     </div>
   );
 }
